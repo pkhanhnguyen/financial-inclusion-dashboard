@@ -1,5 +1,9 @@
 # Financial Inclusion Dashboard
 
+**Live Demo:** https://pkhanhnguyen.github.io/financial-inclusion-dashboard/
+
+**Source Code:** https://github.com/pkhanhnguyen/financial-inclusion-dashboard
+
 An interactive dashboard for exploring financial access and usage across economies, demographic groups, and survey years using World Bank data. It supports policy analysis, financial research, and market exploration through coordinated geographic, historical, and demographic comparisons.
 
 ## Getting started
