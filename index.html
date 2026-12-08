@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Inclusion Dashboard — World Bank Data</title>
+<link rel="stylesheet" href="styles.css">
+<script src="plotly.min.js"></script>
+</head>
+<body>
+ <div class="page">
+  <main class="dashboard-grid" id="grid">
+   <div class="left-col">
+    <header class="compact-title">
+     <div>
+      <h1>
+       Financial Inclusion Dashboard
+      </h1>
+      <span>
+       Source: World Bank · Global Findex 2025
+      </span>
+     </div>
+     <button aria-label="Data source and methodology" id="sourceInfo" title="Data source and methodology" type="button">
+      ⓘ
+     </button>
+    </header>
+    <section class="panel" id="mapPanel">
+     <div class="panel-head">
+      <div>
+       <h2>
+        01 · Global access map
+       </h2>
+       <p class="hint">
+        Hover for values; click a country to focus all views
+       </p>
+      </div>
+      <span class="tag">
+       Geographic comparison
+      </span>
+     </div>
+     <div class="chart" id="mapChart">
+     </div>
+    </section>
+    <section class="panel" id="linePanel">
+     <div class="panel-head">
+      <div>
+       <h2>
+        02 · Inclusion over time
+       </h2>
+       <p class="hint">
+        Survey years only: 2011, 2014, 2017, 2021, 2024
+       </p>
+      </div>
+      <span class="tag">
+       Temporal trends
+      </span>
+     </div>
+     <div class="chart" id="lineChart">
+     </div>
+    </section>
+    <section class="panel" id="scatterPanel">
+     <div class="panel-head">
+      <div>
+       <h2>
+        03 · Indicator relationships
+       </h2>
+       <p class="hint">
+        Each point is a country; click to select a country
+       </p>
+      </div>
+      <span class="tag">
+       Relationships / outliers
+      </span>
+     </div>
+     <div class="bar-controls" id="scatterControls">
+      <label for="xKind">
+       X
+      </label>
+      <select id="xKind">
+      </select>
+      <label for="yKind">
+       Y
+      </label>
+      <select id="yKind">
+      </select>
+     </div>
+     <div class="chart" id="scatterChart">
+     </div>
+    </section>
+   </div>
+   <div class="right-col">
+    <section class="panel controls-panel" id="controlsPanel">
+     <section aria-label="Dashboard controls" class="filters" id="filters">
+      <div class="filter">
+       <label for="region">
+        Region
+       </label>
+       <select id="region">
+       </select>
+      </div>
+      <div class="filter">
+       <label for="country">
+        Country
+       </label>
+       <select id="country">
+       </select>
+      </div>
+      <div class="filter" id="yearWrap">
+       <label for="year">
+        Survey year
+       </label>
+       <select id="year">
+       </select>
+      </div>
+      <div class="filter">
+       <label for="indicator">
+        Financial indicator
+       </label>
+       <select id="indicator">
+        <option value="account">
+         Account ownership
+        </option>
+        <option value="digital">
+         Digital payments
+        </option>
+        <option value="saving">
+         Formal saving
+        </option>
+        <option value="borrowing">
+         Formal borrowing
+        </option>
+       </select>
+      </div>
+      <div class="filter">
+       <label for="gap">
+        Demographic comparison
+       </label>
+       <select id="gap">
+        <option value="gender">
+         Women vs. men
+        </option>
+        <option value="income">
+         Poorest 40% vs. richest 60%
+        </option>
+       </select>
+      </div>
+      <button id="reset" type="button">
+       Reset filters
+      </button>
+     </section>
+     <section aria-label="Summary metrics" class="kpis">
+      <div class="kpi">
+       <div class="kpi-label">
+        Selected indicator · overall
+       </div>
+       <div class="kpi-value" id="kpi-rate">
+        —
+       </div>
+       <div class="kpi-note" id="kpi-scope">
+        —
+       </div>
+      </div>
+      <div class="kpi">
+       <div class="kpi-label">
+        Demographic gap
+       </div>
+       <div class="kpi-value" id="kpi-gap">
+        —
+       </div>
+       <div class="kpi-note" id="kpi-gap-desc">
+        —
+       </div>
+      </div>
+      <div class="kpi">
+       <div class="kpi-label">
+        Change through 2024
+       </div>
+       <div class="kpi-value" id="kpi-change">
+        —
+       </div>
+       <div class="kpi-note" id="kpi-change-desc">
+        Matched survey years
+       </div>
+      </div>
+      <div class="kpi">
+       <div class="kpi-label">
+        Countries with available data
+       </div>
+       <div class="kpi-value" id="kpi-count">
+        —
+       </div>
+       <div class="kpi-note">
+        Selected year and indicator
+       </div>
+      </div>
+     </section>
+    </section>
+    <section class="panel" id="barPanel">
+     <div class="panel-head">
+      <div>
+       <h2>
+        04 · Demographic access gaps
+       </h2>
+       <p class="hint">
+        <span id="barHint">
+         Ranked by lowest overall access
+        </span>
+        ; click a bar to select a country
+       </p>
+      </div>
+      <span class="tag">
+       Group comparison
+      </span>
+     </div>
+     <div class="bar-controls">
+      <label for="barSort">
+       Rank countries by
+      </label>
+      <select id="barSort">
+       <option value="low">
+        Lowest overall access
+       </option>
+       <option value="high">
+        Highest overall access
+       </option>
+       <option value="large">
+        Largest demographic gap
+       </option>
+       <option value="small">
+        Smallest demographic gap
+       </option>
+      </select>
+      <div id="barExtra">
+       <label for="barCount">
+        Visible
+       </label>
+       <select id="barCount">
+        <option value="10">
+         10 countries
+        </option>
+        <option value="20">
+         20 countries
+        </option>
+        <option value="30">
+         30 countries
+        </option>
+       </select>
+       <label for="barType">
+        View
+       </label>
+       <select id="barType">
+        <option value="bars">
+         Grouped bars
+        </option>
+        <option value="gap">
+         Dumbbell (gap)
+        </option>
+       </select>
+      </div>
+     </div>
+     <p class="axis-note" id="barAxis">
+      Share of adults (%) · scroll for more countries
+     </p>
+     <div aria-label="Demographic chart scroll area" class="scrollbox" id="barScroll" tabindex="0">
+      <div class="chart" id="barChart">
+      </div>
+     </div>
+     <div class="rank-window" id="rankWindow">
+      <button aria-label="Previous country" id="rankPrev" type="button">
+       ↑
+      </button>
+      <input aria-label="Scroll ranked countries" id="rankSlider" max="0" min="0" step="1" type="range" value="0"/>
+      <button aria-label="Next country" id="rankNext" type="button">
+       ↓
+      </button>
+      <span id="rankRange">
+      </span>
+     </div>
+    </section>
+   </div>
+  </main>
+  <dialog id="sourceDialog">
+   <h2>
+    Data source and methodology
+   </h2>
+   <p>
+    <strong>
+     Source:
+    </strong>
+    World Bank Global Findex Database 2025 (uploaded country-level CSV). Indicators: account_t_d (account ownership), g20_any (made or received digital payments), fin17a_17a1_d (formal saving), fin22a_22a1_22g_d (formal borrowing). Survey years: 2011, 2014, 2017, 2021, 2024; the limited 2022 wave is intentionally excluded. Missing data remain absent; unavailable countries are not imputed. Country averages and gaps are
+    <strong>
+     unweighted
+    </strong>
+    averages among countries with available observations, not global population estimates. G20 financial infrastructure measures are not integrated. Offline map geometry: Natural Earth low-resolution boundaries; small economies may be absent from the map but remain available in the country dropdown and charts.
+   </p>
+   <p>
+    <a href="https://www.worldbank.org/en/publication/globalfindex" rel="noopener" target="_blank">
+     Official World Bank Global Findex
+    </a>
+   </p>
+   <button id="closeInfo">
+    Close
+   </button>
+  </dialog>
+ </div>
+
+<script src="data.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
